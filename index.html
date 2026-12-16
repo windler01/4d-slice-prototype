@@ -26,41 +26,43 @@
 
     <!-- Main Workspace: 3D Viewport + Side Panel (3 W-Maps + Tweaker) -->
     <main class="workspace">
-      <!-- Left: 3D Viewport + Overlaid Lever / Controls -->
+      <!-- Left: 3D Viewport + Docked Bottom W-Lever -->
       <section class="viewport-panel">
-        <canvas id="viewport3d"></canvas>
+        <div class="viewport-stage">
+          <canvas id="viewport3d"></canvas>
 
-        <div class="overlay-top-left">
-          <div id="stageDesc" class="stage-desc"></div>
-          <div id="hudInventory" class="inventory"></div>
-        </div>
-
-        <div id="toast" class="toast" role="status"></div>
-
-        <div id="winBanner" class="win-banner">
-          <div class="win-card">
-            <h2>4D Goal Reached!</h2>
-            <p>You navigated across the 4th spatial dimension.</p>
-            <button id="winNextBtn" class="btn-primary">Next Stage →</button>
+          <div class="overlay-top-left">
+            <div id="stageDesc" class="stage-desc"></div>
+            <div id="hudInventory" class="inventory"></div>
           </div>
-        </div>
 
-        <!-- Touch / On-Screen Controls (iPad & tablet friendly) -->
-        <div id="touchControls" class="touch-controls">
-          <div id="touchStick" class="touch-stick" aria-label="Move joystick">
-            <div class="stick-ring"></div>
-            <div id="touchKnob" class="stick-knob"></div>
-          </div>
-          <div class="touch-right-cluster">
-            <div class="zoom-pair">
-              <button id="btnZoomIn" class="btn-mini-cam" title="Zoom in">+</button>
-              <button id="btnZoomOut" class="btn-mini-cam" title="Zoom out">−</button>
+          <div id="toast" class="toast" role="status"></div>
+
+          <div id="winBanner" class="win-banner">
+            <div class="win-card">
+              <h2>4D Goal Reached!</h2>
+              <p>You navigated across the 4th spatial dimension.</p>
+              <button id="winNextBtn" class="btn-primary">Next Stage →</button>
             </div>
-            <button id="btnTouchJump" class="btn-touch-jump">JUMP / CLIMB</button>
+          </div>
+
+          <!-- Touch / On-Screen Controls (iPad & tablet friendly) -->
+          <div id="touchControls" class="touch-controls">
+            <div id="touchStick" class="touch-stick" aria-label="Move joystick">
+              <div class="stick-ring"></div>
+              <div id="touchKnob" class="stick-knob"></div>
+            </div>
+            <div class="touch-right-cluster">
+              <div class="zoom-pair">
+                <button id="btnZoomIn" class="btn-mini-cam" title="Zoom in">+</button>
+                <button id="btnZoomOut" class="btn-mini-cam" title="Zoom out">−</button>
+              </div>
+              <button id="btnTouchJump" class="btn-touch-jump">JUMP / CLIMB</button>
+            </div>
           </div>
         </div>
 
-        <!-- Bottom W-Lever Bar -->
+        <!-- Docked Bottom W-Lever Bar -->
         <div class="lever-bar">
           <div class="lever-row">
             <button id="btnRotate4D" class="btn-rot" title="Toggle Miegakure 90° X↔W Rotation (R)">
