@@ -67,7 +67,7 @@
   const settings = {
     wMode: 'continuous', // 'continuous' | 'discrete'
     ghostOpacity: 0.22,
-    ghostDelta: 0.75,
+    ghostDelta: 1.0,
     jumpVel: 7.4,
     gravity: 19.0,
     moveSpeed: 5.2,
@@ -679,8 +679,9 @@
     }
   }
 
-  function tryPushCrate(crate, du, dy, slicedSolids) {
+  function tryPushCrate(crateItem, du, dy, slicedSolids) {
     // Move crate in slice coordinates -> translate back to 4D delta!
+    const crate = crateItem.block;
     const c = Math.cos(plane.theta);
     const s = Math.sin(plane.theta);
     const origX = crate.x, origY = crate.y, origW = crate.w;
@@ -694,10 +695,21 @@
       return false;
     }
 
-    // Check against all other solid blocks in the current slice
+    // Check against all other solid blocks in the current slice (walls/obstacles)
+    const cx = (newSlice.u0 + newSlice.u1) * 0.5;
+    const cy = (newSlice.y0 + newSlice.y1) * 0.5;
+    let hasFloor = false;
     for (const item of slicedSolids) {
       if (item.block === crate) continue;
       const b = item.box;
+      // Floor support under crate center so it doesn't slide off islands into void
+      if (
+        cx >= b.u0 && cx <= b.u1 &&
+        cy >= b.y0 && cy <= b.y1 &&
+        Math.abs(newSlice.z0 - b.z1) < 0.22
+      ) {
+        hasFloor = true;
+      }
       const overlap =
         newSlice.u1 > b.u0 + 0.02 && newSlice.u0 < b.u1 - 0.02 &&
         newSlice.y1 > b.y0 + 0.02 && newSlice.y0 < b.y1 - 0.02 &&
@@ -707,6 +719,13 @@
         return false;
       }
     }
+    if (!hasFloor) {
+      crate.x = origX; crate.y = origY; crate.w = origW;
+      return false;
+    }
+
+    // Update cached slice box immediately so player resolution stays flush!
+    crateItem.box = newSlice;
     return true;
   }
 
@@ -869,16 +888,19 @@
     const du = player.vu * dt;
     pu += du;
     for (const item of slicedSolids) {
-      const sb = item.box;
+      let sb = item.box;
       const blk = item.block;
       if (Math4D.aabbOverlap(pu, py, pz, player.r, player.h, sb)) {
         if (blk.type === 'door') {
           if (tryUnlockDoor(blk, uInfo)) continue;
         }
         if (blk.type === 'crate' && Math.abs(du) > 1e-4) {
-          if (tryPushCrate(blk, du * 0.72, 0, slicedSolids)) {
-            continue;
-          }
+          const pushed = tryPushCrate(item, du * 0.85, 0, slicedSolids);
+          sb = item.box;
+          if (du > 0) pu = sb.u0 - player.r - 0.001;
+          else if (du < 0) pu = sb.u1 + player.r + 0.001;
+          if (!pushed) player.vu = 0;
+          continue;
         }
         // Try smooth step-up for low ledges
         if (sb.z1 - pz > 0 && sb.z1 - pz <= stepMax && player.vz <= 0.5) {
@@ -895,16 +917,19 @@
     const dy = player.vy * dt;
     py += dy;
     for (const item of slicedSolids) {
-      const sb = item.box;
+      let sb = item.box;
       const blk = item.block;
       if (Math4D.aabbOverlap(pu, py, pz, player.r, player.h, sb)) {
         if (blk.type === 'door') {
           if (tryUnlockDoor(blk, uInfo)) continue;
         }
         if (blk.type === 'crate' && Math.abs(dy) > 1e-4) {
-          if (tryPushCrate(blk, 0, dy * 0.72, slicedSolids)) {
-            continue;
-          }
+          const pushed = tryPushCrate(item, 0, dy * 0.85, slicedSolids);
+          sb = item.box;
+          if (dy > 0) py = sb.y0 - player.r - 0.001;
+          else if (dy < 0) py = sb.y1 + player.r + 0.001;
+          if (!pushed) player.vy = 0;
+          continue;
         }
         if (sb.z1 - pz > 0 && sb.z1 - pz <= stepMax && player.vz <= 0.5) {
           pz = sb.z1;
@@ -990,7 +1015,7 @@
     if (settings.ghostOpacity > 0.01) {
       const d = settings.ghostDelta;
       for (const b of blocks) {
-        if (b.removed || b.unlocked || b.type === 'switch') continue;
+        if (b.removed || b.unlocked) continue;
         const bp = Math4D.sliceBlock(b, plane.ox, plane.ow, plane.theta, d);
         if (bp) ghostPlus.push({ block: b, box: bp });
         const bm = Math4D.sliceBlock(b, plane.ox, plane.ow, plane.theta, -d);
@@ -1033,8 +1058,19 @@
     if (settings.wMode === 'discrete') {
       hudUniverseBadge.textContent = `UNIVERSE #${uInfo.index} / ${uInfo.wStates - 1} · ${uInfo.parity.toUpperCase()}`;
       hudUniverseBadge.className = `badge ${uInfo.isEven ? 'even' : 'odd'}`;
-      hudRuleBadge.textContent = uInfo.canJump ? 'JUMP: ON' : 'JUMP: LOCKED';
-      hudRuleBadge.className = `badge ${uInfo.canJump ? 'ok' : 'danger'}`;
+      if (!uInfo.canJump) {
+        hudRuleBadge.textContent = 'JUMP: LOCKED';
+        hudRuleBadge.className = 'badge danger';
+      } else if (uInfo.gravityScale < 0.75) {
+        hudRuleBadge.textContent = `LOW-G (${uInfo.gravityScale.toFixed(1)}× MOON JUMP)`;
+        hudRuleBadge.className = 'badge rot';
+      } else if (uInfo.gravityScale > 1.35) {
+        hudRuleBadge.textContent = `HEAVY-G (${uInfo.gravityScale.toFixed(1)}×)`;
+        hudRuleBadge.className = 'badge neutral';
+      } else {
+        hudRuleBadge.textContent = 'JUMP: ON';
+        hudRuleBadge.className = 'badge ok';
+      }
       hudRuleBadge.style.display = 'inline-flex';
       // Highlight active pill
       const pills = universePills.querySelectorAll('.u-pill');

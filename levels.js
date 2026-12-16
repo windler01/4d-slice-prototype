@@ -141,6 +141,151 @@
         { id: 'goal', type: 'goal', x: 5.8, y: 0, z: 0.9, w: 4.0, dx: 1.2, dy: 1.2, dz: 0.8, dw: 0.8 },
       ],
     },
+    {
+      id: 'stage-6',
+      name: '6. The 90° 4D Corridor',
+      subtitle: 'Designed for Miegakure Rotation (R)! Walk to the corner, tap Rotate X↔W, stride down the W-hallway to grab the key, then rotate back!',
+      wMode: 'continuous',
+      wMin: 0,
+      wMax: 4.6,
+      wStates: 5,
+      spawn: { x: -4.0, y: 0, z: 0.5, w: 0.4 },
+      universeRules: {},
+      blocks: [
+        // Leg 1: runs along X at w = 0.4
+        { id: 'leg-x1', type: 'solid', x: -2.0, y: 0, z: 0, w: 0.4, dx: 5.4, dy: 2.6, dz: 1.0, dw: 1.4, color: '#334155' },
+        // Leg 2: runs along W at x = 0.0 (visible as a full bridge when rotated 90°!)
+        { id: 'leg-w', type: 'solid', x: 0.0, y: 0, z: 0, w: 2.2, dx: 1.8, dy: 2.6, dz: 1.0, dw: 4.4, color: '#7c3aed' },
+        // Hurdle halfway along the W corridor
+        { id: 'w-hurdle', type: 'solid', x: 0.0, y: 0, z: 0.9, w: 2.2, dx: 1.8, dy: 2.6, dz: 0.8, dw: 0.55, color: '#f43f5e' },
+        // Key floating above the W-hurdle
+        { id: 'corridor-key', type: 'key', keyParity: 'any', label: 'Gold Key', x: 0.0, y: 0, z: 1.9, w: 2.2, dx: 0.8, dy: 0.8, dz: 0.8, dw: 0.8 },
+        // Leg 3: runs along X at w = 4.0
+        { id: 'leg-x2', type: 'solid', x: 2.2, y: 0, z: 0, w: 4.0, dx: 6.0, dy: 2.6, dz: 1.0, dw: 1.4, color: '#0f766e' },
+        // Gold Door guarding the exit
+        { id: 'gold-door', type: 'door', keyParity: 'any', x: 2.8, y: 0, z: 1.6, w: 4.0, dx: 0.55, dy: 2.6, dz: 2.2, dw: 1.4 },
+        // Goal at the end of Leg 3
+        { id: 'goal', type: 'goal', x: 4.4, y: 0, z: 0.9, w: 4.0, dx: 1.1, dy: 1.1, dz: 0.8, dw: 1.0 },
+      ],
+    },
+    {
+      id: 'stage-7',
+      name: '7. Twin Slanted Elevators',
+      subtitle: 'Two opposite-slanted 4D prisms cross in an X on the W vs X map! Ride purple to the middle (W=2), jump up onto cyan, then reverse W back to 0!',
+      wMode: 'continuous',
+      wMin: 0,
+      wMax: 4.0,
+      wStates: 5,
+      spawn: { x: -4.6, y: -1.1, z: 0.5, w: 0.2 },
+      universeRules: {},
+      blocks: [
+        // Left start island (low, z_top = 0.5)
+        { id: 'left-pad', type: 'solid', x: -4.6, y: -1.0, z: 0, w: 2.0, dx: 2.6, dy: 3.4, dz: 1.0, dw: 4.8, color: '#334155' },
+        // Prism A (+slantXW): moves Left -> Right as W goes 0 -> 4 (front lane, z_top = 0.5)
+        { id: 'prism-a', type: 'solid', x: 0.0, y: -1.3, z: 0.2, w: 2.0, dx: 2.5, dy: 2.2, dz: 0.6, dw: 4.4, slantXW: 1.4, color: '#8b5cf6' },
+        // Prism B (-slantXW): moves Right -> Left as W goes 0 -> 4 (back lane, higher z_top = 1.65)
+        { id: 'prism-b', type: 'solid', x: 0.0, y: 1.3, z: 1.35, w: 2.0, dx: 2.5, dy: 2.2, dz: 0.6, dw: 4.4, slantXW: -1.4, color: '#06b6d4' },
+        // Right goal island (high, z_top = 1.65, docks with Prism B near W = 0!)
+        { id: 'right-pad', type: 'solid', x: 4.6, y: 1.0, z: 1.15, w: 0.5, dx: 2.6, dy: 3.6, dz: 1.0, dw: 2.0, color: '#334155' },
+        { id: 'goal', type: 'goal', x: 4.8, y: 1.0, z: 2.05, w: 0.2, dx: 1.1, dy: 1.1, dz: 0.8, dw: 1.0 },
+      ],
+    },
+    {
+      id: 'stage-8',
+      name: '8. Gravity Worlds',
+      subtitle: 'Discrete n=4. #1 has LOW-G Moon Jump, #2 is Heavy-G, #3 locks jump! Moon-jump to the sky pad in #1, cross #2, grab the Even Key in #3, unlock in #2!',
+      wMode: 'discrete',
+      wMin: 0,
+      wMax: 3,
+      wStates: 4,
+      spawn: { x: -4.2, y: 0, z: 0.5, w: 0 },
+      universeRules: {
+        noJumpStates: [3],
+        gravityByState: { 1: 0.42, 2: 2.2 },
+      },
+      blocks: [
+        // Ground floor across all 4 universes
+        { id: 'floor', type: 'solid', x: -1.5, y: 0, z: 0, w: 1.5, dx: 8.6, dy: 5.6, dz: 1.0, dw: 4.2, color: '#334155' },
+        // High anchor pad (z_top = 2.6 -> only reachable via #1 Low-G moon jump!) exists in #1 & #2
+        { id: 'sky-anchor', type: 'solid', x: -1.5, y: 0, z: 2.35, w: 1.5, dx: 2.4, dy: 2.8, dz: 0.5, dw: 1.8, color: '#a855f7' },
+        // Heavy-G bridge ONLY in Universe #2 connecting to the far sky platform
+        { id: 'heavy-bridge', type: 'solid', x: 1.1, y: 0, z: 2.35, w: 2.0, dx: 3.0, dy: 2.2, dz: 0.5, dw: 0.8, color: '#0ea5e9' },
+        // Far sky platform exists in #2 & #3
+        { id: 'far-sky', type: 'solid', x: 4.0, y: 0, z: 2.35, w: 2.5, dx: 3.2, dy: 4.4, dz: 0.5, dw: 1.8, color: '#475569' },
+        // Even Key sits in Universe #3 on the far sky platform
+        { id: 'even-key-8', type: 'key', keyParity: 'even', label: 'Even Key', x: 3.0, y: 1.5, z: 3.1, w: 3.0, dx: 0.8, dy: 0.8, dz: 0.8, dw: 0.7 },
+        // Even Door splits the far sky platform in #2 & #3 (shift to #2 to unlock!)
+        { id: 'even-door-8', type: 'door', keyParity: 'even', x: 3.9, y: 0, z: 3.6, w: 2.5, dx: 0.55, dy: 4.4, dz: 2.0, dw: 1.8 },
+        // Goal in Universe #3 behind the door
+        { id: 'goal', type: 'goal', x: 4.9, y: 0, z: 3.0, w: 3.0, dx: 1.1, dy: 1.1, dz: 0.8, dw: 0.8 },
+      ],
+    },
+    {
+      id: 'stage-9',
+      name: '9. Double Crate Relay',
+      subtitle: 'Discrete n=4. Push Crate A in #0 onto the #1 switch (cyan ghost!), and Crate B in #1 onto the #2 switch to open both gates to Universe #3!',
+      wMode: 'discrete',
+      wMin: 0,
+      wMax: 3,
+      wStates: 4,
+      spawn: { x: -4.4, y: 0, z: 0.5, w: 0 },
+      universeRules: {},
+      blocks: [
+        // Arena floor across all 4 universes
+        { id: 'floor', type: 'solid', x: 0, y: 0, z: 0, w: 1.5, dx: 11.4, dy: 6.6, dz: 1.0, dw: 4.2, color: '#334155' },
+        // Crate A spans #0 and #1 (push in #0 onto Switch A in #1!)
+        { id: 'crate-a', type: 'crate', x: -2.8, y: 1.5, z: 1.0, w: 0.5, dx: 1.05, dy: 1.05, dz: 1.0, dw: 1.8, color: '#f59e0b' },
+        // Wall blocking Crate A in #1 only
+        { id: 'wall-a1', type: 'solid', x: -1.4, y: 1.6, z: 1.4, w: 1.0, dx: 0.5, dy: 2.8, dz: 1.8, dw: 0.7, color: '#6366f1' },
+        // Switch A in #1
+        { id: 'sw-a', type: 'switch', x: -0.2, y: 1.6, z: 0.6, w: 1.0, dx: 1.2, dy: 1.2, dz: 0.2, dw: 0.7 },
+        // Crate B spans #1 and #2 (push in #1 onto Switch B in #2!)
+        { id: 'crate-b', type: 'crate', x: -2.8, y: -1.5, z: 1.0, w: 1.5, dx: 1.05, dy: 1.05, dz: 1.0, dw: 1.8, color: '#fb7185' },
+        // Wall blocking Crate B in #2 only
+        { id: 'wall-b2', type: 'solid', x: -1.4, y: -1.6, z: 1.4, w: 2.0, dx: 0.5, dy: 2.8, dz: 1.8, dw: 0.7, color: '#ec4899' },
+        // Switch B in #2
+        { id: 'sw-b', type: 'switch', x: -0.2, y: -1.6, z: 0.6, w: 2.0, dx: 1.2, dy: 1.2, dz: 0.2, dw: 0.7 },
+        // Dual Switch Gates guarding the right side across all universes
+        { id: 'gate-a', type: 'door', switchId: 'sw-a', x: 1.8, y: 0, z: 1.6, w: 1.5, dx: 0.55, dy: 6.4, dz: 2.2, dw: 4.2 },
+        { id: 'gate-b', type: 'door', switchId: 'sw-b', x: 3.1, y: 0, z: 1.6, w: 1.5, dx: 0.55, dy: 6.4, dz: 2.2, dw: 4.2 },
+        // Goal in Universe #3
+        { id: 'goal', type: 'goal', x: 4.6, y: 0, z: 0.9, w: 3.0, dx: 1.2, dy: 1.2, dz: 0.8, dw: 0.8 },
+      ],
+    },
+    {
+      id: 'stage-10',
+      name: '10. The 6-Universe Gauntlet',
+      subtitle: 'Discrete n=6 (0..5)! Odd = No-Jump, #2 = Low-G Moon Jump. Collect Odd Key (#0) & Even Key (pillar in #1), moon-jump in #2, then open Odd (#3) & Even (#4) doors to #5!',
+      wMode: 'discrete',
+      wMin: 0,
+      wMax: 5,
+      wStates: 6,
+      spawn: { x: -4.6, y: 0, z: 0.5, w: 0 },
+      universeRules: {
+        noJumpParity: 'odd',
+        gravityByState: { 2: 0.45 },
+      },
+      blocks: [
+        // Left starting deck (all 6 universes)
+        { id: 'left-deck', type: 'solid', x: -3.1, y: 0, z: 0, w: 2.5, dx: 5.4, dy: 5.8, dz: 1.0, dw: 6.2, color: '#334155' },
+        // Odd Key in Universe #0
+        { id: 'odd-key-10', type: 'key', keyParity: 'odd', label: 'Odd Key', x: -4.6, y: 1.8, z: 1.0, w: 0.0, dx: 0.8, dy: 0.8, dz: 0.8, dw: 0.7 },
+        // Climbable golden pillar spanning #0, #1, #2 (climb in #0, shift to #1 to grab Even Key!)
+        { id: 'pillar-10', type: 'solid', climbable: true, x: -2.0, y: -1.4, z: 1.35, w: 1.0, dx: 1.6, dy: 1.6, dz: 1.7, dw: 2.8, color: '#475569' },
+        // Even Key on top of the pillar in Universe #1
+        { id: 'even-key-10', type: 'key', keyParity: 'even', label: 'Even Key', x: -2.0, y: -1.4, z: 2.7, w: 1.0, dx: 0.8, dy: 0.8, dz: 0.8, dw: 0.7 },
+        // Mid sky landing pad (z_top = 2.3) in #2, #3, #4 (reach via #2 Low-G Moon Jump!)
+        { id: 'mid-sky', type: 'solid', x: 1.3, y: 0, z: 2.05, w: 3.0, dx: 2.2, dy: 4.4, dz: 0.5, dw: 2.8, color: '#8b5cf6' },
+        // Right sky deck (z_top = 2.3) in #2..#5
+        { id: 'right-sky', type: 'solid', x: 4.3, y: 0, z: 2.05, w: 3.5, dx: 3.8, dy: 4.6, dz: 0.5, dw: 3.8, color: '#334155' },
+        // Odd Door (unlock in #3!)
+        { id: 'odd-door-10', type: 'door', keyParity: 'odd', x: 2.9, y: 0, z: 3.4, w: 3.5, dx: 0.5, dy: 4.6, dz: 2.2, dw: 3.8 },
+        // Even Door (unlock in #4!)
+        { id: 'even-door-10', type: 'door', keyParity: 'even', x: 4.3, y: 0, z: 3.4, w: 3.5, dx: 0.5, dy: 4.6, dz: 2.2, dw: 3.8 },
+        // Finale Goal in Universe #5!
+        { id: 'goal', type: 'goal', x: 5.5, y: 0, z: 2.7, w: 5.0, dx: 1.1, dy: 1.1, dz: 0.8, dw: 0.8 },
+      ],
+    },
   ];
 
   global.LEVELS_4D = LEVELS;
