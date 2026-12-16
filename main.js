@@ -890,6 +890,7 @@
     for (const item of slicedSolids) {
       let sb = item.box;
       const blk = item.block;
+      if (blk.unlocked || blk.removed) continue;
       if (Math4D.aabbOverlap(pu, py, pz, player.r, player.h, sb)) {
         if (blk.type === 'door') {
           if (tryUnlockDoor(blk, uInfo)) continue;
@@ -919,6 +920,7 @@
     for (const item of slicedSolids) {
       let sb = item.box;
       const blk = item.block;
+      if (blk.unlocked || blk.removed) continue;
       if (Math4D.aabbOverlap(pu, py, pz, player.r, player.h, sb)) {
         if (blk.type === 'door') {
           if (tryUnlockDoor(blk, uInfo)) continue;
@@ -946,6 +948,7 @@
     pz += dz;
     player.grounded = false;
     for (const item of slicedSolids) {
+      if (item.block.unlocked || item.block.removed) continue;
       const sb = item.box;
       if (Math4D.aabbOverlap(pu, py, pz, player.r - 0.01, player.h, sb)) {
         if (dz <= 0) {
@@ -1023,7 +1026,8 @@
       }
     }
 
-    const floorZ = Math4D.getFloorBelow(slicedSolids, finalSlice.u, finalSlice.y, player.r, finalSlice.z);
+    const activeSolids = slicedSolids.filter((item) => !item.block.unlocked && !item.block.removed);
+    const floorZ = Math4D.getFloorBelow(activeSolids, finalSlice.u, finalSlice.y, player.r, finalSlice.z);
 
     // 11. Render 3D Viewport & 3 Mini-Maps
     const renderState = {
