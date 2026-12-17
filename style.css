@@ -378,6 +378,13 @@ button {
 }
 .btn-subtle:hover { border-color: var(--accent); }
 
+.btn-specbook {
+  text-decoration: none;
+  color: #bae6fd;
+  border-color: rgba(56, 189, 248, 0.45);
+  font-weight: 700;
+}
+
 .btn-sm { padding: 4px 9px; font-size: 11px; }
 
 .btn-step {

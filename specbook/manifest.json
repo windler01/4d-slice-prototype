@@ -1,0 +1,46 @@
+{
+  "title": "4D Game — SpecBook",
+  "repo": {
+    "owner": "windler01",
+    "name": "4d-slice-prototype",
+    "branch": "main",
+    "basePath": "specbook"
+  },
+  "chapters": [
+    {
+      "id": "vision",
+      "file": "docs/00-vision.md",
+      "title": "00 · Vision & Pillars",
+      "status": "DRAFT",
+      "summary": "Core fantasy, inspiration links, and design goals"
+    },
+    {
+      "id": "mechanics",
+      "file": "docs/01-mechanics.md",
+      "title": "01 · 4D Mechanics",
+      "status": "IN REVIEW",
+      "summary": "Movement, W-shifting, Miegakure rotation, discrete N-universes"
+    },
+    {
+      "id": "levels",
+      "file": "docs/02-scenes-levels.md",
+      "title": "02 · Scenes & Levels",
+      "status": "DRAFT",
+      "summary": "World progression, puzzle descriptions, sketches"
+    },
+    {
+      "id": "art-audio",
+      "file": "docs/03-art-audio.md",
+      "title": "03 · Art, Audio & Mood",
+      "status": "DRAFT",
+      "summary": "Visual direction, palettes, background images, sound cues"
+    },
+    {
+      "id": "requests",
+      "file": "docs/04-ag-requests.md",
+      "title": "04 · AG Request Queue",
+      "status": "DRAFT",
+      "summary": "Async change requests and Antigravity implementation log"
+    }
+  ]
+}

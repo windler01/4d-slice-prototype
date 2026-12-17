@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>SpecBook — 4D Game Design Notebook</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="sb-shell">
+    <!-- Top Header -->
+    <header class="sb-topbar">
+      <div class="sb-left">
+        <button id="btnToggleNav" class="btn-icon" title="Toggle chapters">☰</button>
+        <span class="sb-logo-dot"></span>
+        <h1>SpecBook</h1>
+        <span id="connPill" class="conn-pill offline" title="Click to configure GitHub save sync">Read-Only</span>
+      </div>
+
+      <div class="sb-center">
+        <div class="view-tabs" role="tablist">
+          <button id="tabEdit" class="tab-btn" data-view="edit">Edit</button>
+          <button id="tabSplit" class="tab-btn active" data-view="split">Split</button>
+          <button id="tabPreview" class="tab-btn" data-view="preview">Preview</button>
+        </div>
+
+        <select id="chapterStatus" class="status-select" title="Chapter workflow status">
+          <option value="DRAFT">DRAFT</option>
+          <option value="READY FOR AG">READY FOR AG</option>
+          <option value="IN REVIEW">IN REVIEW</option>
+          <option value="IMPLEMENTED">IMPLEMENTED</option>
+        </select>
+      </div>
+
+      <div class="sb-actions">
+        <button id="btnSave" class="btn-primary" title="Commit changes to GitHub (or save local draft)">Save Version</button>
+        <button id="btnHistory" class="btn-subtle" title="View version history & diffs">History &amp; Diff</button>
+        <button id="btnAssets" class="btn-subtle" title="Images, audio, and reference links">Assets</button>
+        <button id="btnCopyPrompt" class="btn-accent" title="Copy a concise handoff prompt for Antigravity">Copy AG Prompt</button>
+        <a href="../" class="btn-subtle btn-link" title="Open playable 4D prototype">Play Game ↗</a>
+        <button id="btnSettings" class="btn-icon" title="GitHub sync settings">⚙</button>
+      </div>
+    </header>
+
+    <!-- Main Body -->
+    <div class="sb-body">
+      <!-- Left Chapter Sidebar -->
+      <aside id="navSidebar" class="sb-sidebar">
+        <div class="sidebar-top">
+          <span class="sidebar-label">Chapters</span>
+          <button id="btnNewChapter" class="btn-xs">+ New</button>
+        </div>
+        <nav id="chapterList" class="chapter-list"></nav>
+
+        <div class="sidebar-footer">
+          <button id="btnExportMd" class="btn-subtle btn-block" title="Download current chapter as .md">Download .md</button>
+          <button id="btnRefreshRepo" class="btn-subtle btn-block" title="Reload latest files from GitHub">↻ Pull Latest</button>
+        </div>
+      </aside>
+
+      <!-- Main Editor / Preview Area -->
+      <main class="sb-main">
+        <!-- Chapter Header & Formatting Toolbar -->
+        <div class="doc-bar">
+          <div class="doc-title-row">
+            <span id="activeDocTitle" class="doc-title">Loading…</span>
+            <span id="activeDocFile" class="doc-file"></span>
+            <span id="dirtyBadge" class="dirty-badge hidden">● Unsaved</span>
+          </div>
+          <div class="md-toolbar">
+            <button class="tb-btn" data-md="h2" title="Heading">H2</button>
+            <button class="tb-btn" data-md="bold" title="Bold"><b>B</b></button>
+            <button class="tb-btn" data-md="italic" title="Italic"><i>I</i></button>
+            <button class="tb-btn" data-md="check" title="Checklist item">☑ Todo</button>
+            <button class="tb-btn" data-md="link" title="Insert link">🔗 Link</button>
+            <button class="tb-btn" data-md="req" title="Insert READY FOR AG request block">⚡ +AG Request</button>
+            <button id="btnQuickAsset" class="tb-btn" title="Open Assets gallery to insert image or audio">🖼/🔊 Media</button>
+          </div>
+        </div>
+
+        <!-- Split / Edit / Preview Panes -->
+        <div id="panesWrap" class="panes-wrap mode-split">
+          <div class="pane editor-pane">
+            <textarea id="mdEditor" spellcheck="true" placeholder="Write your game spec, scene ideas, or Antigravity requests in Markdown…"></textarea>
+          </div>
+          <div class="pane preview-pane">
+            <article id="mdPreview" class="md-render"></article>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Save Commit Message Modal -->
+  <div id="modalSave" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Save Version</h2>
+        <button class="modal-close" data-close="modalSave">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="saveModeInfo" class="muted-note"></p>
+        <label class="field">
+          <span>Version / Commit Note</span>
+          <input id="commitMessage" type="text" placeholder="e.g., Added World 2 puzzle ideas & sound notes" />
+        </label>
+        <label class="check-inline">
+          <input id="chkMarkReady" type="checkbox" />
+          <span>Mark this chapter as <strong>READY FOR AG</strong></span>
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-subtle" data-close="modalSave">Cancel</button>
+        <button id="btnConfirmSave" class="btn-primary">Save &amp; Commit</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- History & Diff Drawer Modal -->
+  <div id="modalHistory" class="modal hidden">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <h2>Version History &amp; Diff — <span id="histDocLabel"></span></h2>
+        <button class="modal-close" data-close="modalHistory">✕</button>
+      </div>
+      <div class="history-layout">
+        <div class="history-list-col">
+          <div class="col-subhead">Saved Versions (Git + Local)</div>
+          <div id="historyList" class="history-list"></div>
+        </div>
+        <div class="history-diff-col">
+          <div class="diff-toolbar">
+            <span id="diffHeader" class="diff-header">Select a previous version to compare against current text</span>
+            <div class="diff-actions">
+              <button id="btnRestoreOnly" class="btn-subtle btn-sm" disabled>Load Into Editor</button>
+              <button id="btnRestoreForAG" class="btn-accent btn-sm" disabled>Restore &amp; Ask AG to Re-implement</button>
+            </div>
+          </div>
+          <div id="diffViewer" class="diff-viewer"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Assets & References Drawer Modal -->
+  <div id="modalAssets" class="modal hidden">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <h2>Assets &amp; Reference Hub</h2>
+        <button class="modal-close" data-close="modalAssets">✕</button>
+      </div>
+      <div class="modal-body assets-body">
+        <div class="upload-strip">
+          <label class="upload-btn">
+            📷 Upload Image
+            <input id="inputUploadImg" type="file" accept="image/*" hidden />
+          </label>
+          <label class="upload-btn">
+            🔊 Upload Audio
+            <input id="inputUploadAudio" type="file" accept="audio/*" hidden />
+          </label>
+          <span id="uploadStatus" class="muted-note">Uploads commit straight to <code>specbook/assets/</code> on GitHub.</span>
+        </div>
+
+        <div class="ref-link-box">
+          <input id="refTitle" type="text" placeholder="Reference title (e.g., Monument Valley camera feel)" />
+          <input id="refUrl" type="url" placeholder="https://…" />
+          <input id="refNote" type="text" placeholder="Why you like it (optional)" />
+          <button id="btnInsertRef" class="btn-primary btn-sm">Insert Link</button>
+        </div>
+
+        <div class="assets-sections">
+          <div>
+            <h3>Images (<code>assets/images/</code>)</h3>
+            <div id="imageGallery" class="asset-grid"></div>
+          </div>
+          <div>
+            <h3>Audio (<code>assets/audio/</code>)</h3>
+            <div id="audioGallery" class="audio-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- New Chapter Modal -->
+  <div id="modalNewChapter" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Create New Chapter</h2>
+        <button class="modal-close" data-close="modalNewChapter">✕</button>
+      </div>
+      <div class="modal-body">
+        <label class="field">
+          <span>Chapter Title</span>
+          <input id="newChapTitle" type="text" placeholder="e.g., 05 · Story & Characters" />
+        </label>
+        <label class="field">
+          <span>Filename (inside <code>docs/</code>)</span>
+          <input id="newChapFile" type="text" placeholder="e.g., 05-story.md" />
+        </label>
+        <label class="field">
+          <span>Short Summary</span>
+          <input id="newChapSummary" type="text" placeholder="Narrative arc, dialogue style, lore" />
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-subtle" data-close="modalNewChapter">Cancel</button>
+        <button id="btnCreateChapter" class="btn-primary">Create Chapter</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GitHub Sync Settings Modal -->
+  <div id="modalSettings" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>GitHub Sync Settings</h2>
+        <button class="modal-close" data-close="modalSettings">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="muted-note">
+          Connect a repo-scoped GitHub Personal Access Token (stored <strong>only in this browser's localStorage</strong>) so saving commits directly to GitHub from your iPad or PC.
+        </p>
+        <div class="settings-grid">
+          <label class="field">
+            <span>Owner</span>
+            <input id="cfgOwner" type="text" />
+          </label>
+          <label class="field">
+            <span>Repository</span>
+            <input id="cfgRepo" type="text" />
+          </label>
+          <label class="field">
+            <span>Branch</span>
+            <input id="cfgBranch" type="text" />
+          </label>
+        </div>
+        <label class="field">
+          <span>GitHub Personal Access Token (Contents: Read &amp; Write)</span>
+          <input id="cfgToken" type="password" placeholder="github_pat_…" autocomplete="off" />
+        </label>
+        <div id="connTestResult" class="muted-note"></div>
+      </div>
+      <div class="modal-footer">
+        <button id="btnClearToken" class="btn-danger-subtle">Disconnect</button>
+        <button id="btnTestSaveCfg" class="btn-primary">Save &amp; Test Connection</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="sbToast" class="sb-toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
