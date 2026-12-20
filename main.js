@@ -6,6 +6,7 @@
   'use strict';
 
   // ---- DOM Elements ----
+  const backdropCanvas = document.getElementById('backdrop2d');
   const glCanvas = document.getElementById('viewport3d');
   const mapWX = document.getElementById('mapWX');
   const mapWY = document.getElementById('mapWY');
@@ -32,6 +33,7 @@
   const btnReset = document.getElementById('btnReset');
 
   // Tweaker controls
+  const optTheme = document.getElementById('optTheme');
   const optWMode = document.getElementById('optWMode');
   const optWStates = document.getElementById('optWStates');
   const optNoJumpParity = document.getElementById('optNoJumpParity');
@@ -58,6 +60,7 @@
   const jsonError = document.getElementById('jsonError');
 
   // ---- Core Engines ----
+  const backdrop = new PixelArt.BackdropRenderer(backdropCanvas);
   const renderer = new Renderer3D(glCanvas);
   const minimaps = new MiniMaps({ wx: mapWX, wy: mapWY, wz: mapWZ }, (wVal) => {
     requestWTarget(wVal);
@@ -156,6 +159,8 @@
     }));
 
     // Sync settings from level defaults
+    currentLevel.theme = currentLevel.theme || 'backyard';
+    if (optTheme) optTheme.value = currentLevel.theme;
     settings.wMode = currentLevel.wMode || 'continuous';
     optWMode.value = settings.wMode;
     optWStates.value = String(currentLevel.wStates || 4);
@@ -546,6 +551,12 @@
   });
 
   // Tweaker bindings
+  if (optTheme) {
+    optTheme.addEventListener('change', () => {
+      currentLevel.theme = optTheme.value;
+      jsonEditor.value = JSON.stringify(currentLevel, null, 2);
+    });
+  }
   optWMode.addEventListener('change', () => {
     settings.wMode = optWMode.value;
     currentLevel.wMode = settings.wMode;
@@ -1008,7 +1019,7 @@
       } else if (b.type === 'goal' && !won && Math4D.aabbOverlap(finalSlice.u, finalSlice.y, finalSlice.z, player.r + 0.1, player.h, item.box)) {
         won = true;
         winBanner.classList.add('visible');
-        showToast('Stage Clear! Try tweaking the JSON or moving to the next stage.', 'success');
+        showToast('🍕 Pizza secured! Good dog!', 'success');
       }
     }
 
@@ -1049,6 +1060,7 @@
       level: currentLevel,
     };
 
+    backdrop.render(currentLevel.theme || 'backyard', simTime, uInfo, settings.wMode === 'discrete');
     renderer.render(renderState);
     minimaps.render(renderState);
 

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>4D Slice Prototype — Hyperplane & Universe Sandbox</title>
+  <title>4D Pup & Pizza — 16-Bit Hyperplane Adventure</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -12,7 +12,7 @@
     <header class="topbar">
       <div class="brand">
         <span class="brand-dot"></span>
-        <h1>4D Slice Sandbox</h1>
+        <h1>4D Pup &amp; Pizza</h1>
         <select id="stageSelect" aria-label="Select sandbox stage"></select>
         <button id="btnReset" class="btn-subtle" title="Reset current stage (Backspace)">Reset</button>
         <a href="specbook/" class="btn-subtle btn-specbook" title="Open SpecBook Design Notebook">SpecBook ↗</a>
@@ -30,6 +30,7 @@
       <!-- Left: 3D Viewport + Docked Bottom W-Lever -->
       <section class="viewport-panel">
         <div class="viewport-stage">
+          <canvas id="backdrop2d"></canvas>
           <canvas id="viewport3d"></canvas>
 
           <div class="overlay-top-left">
@@ -41,8 +42,8 @@
 
           <div id="winBanner" class="win-banner">
             <div class="win-card">
-              <h2>4D Goal Reached!</h2>
-              <p>You navigated across the 4th spatial dimension.</p>
+              <h2>🍕 Pizza Secured!</h2>
+              <p>Good dog! You sniffed out the slice across 4 dimensions.</p>
               <button id="winNextBtn" class="btn-primary">Next Stage →</button>
             </div>
           </div>
@@ -113,6 +114,21 @@
             <h2>Mechanics &amp; Universe Tweaker</h2>
           </summary>
           <div class="tweaker-grid">
+            <label>
+              <span>Setting (16-bit)</span>
+              <select id="optTheme">
+                <option value="backyard">Sunny Backyard</option>
+                <option value="beach">Sunny Beach</option>
+                <option value="dogpark">Breezy Dog Park</option>
+                <option value="street">Neighborhood Street</option>
+                <option value="pizzeria">Pizzeria Courtyard</option>
+                <option value="rooftops">Sunset Rooftops</option>
+                <option value="boardwalk">Carnival Boardwalk</option>
+                <option value="moonpark">Starry Observatory</option>
+                <option value="garden">Autumn Garden</option>
+                <option value="plaza">Pizzeria Festival</option>
+              </select>
+            </label>
             <label>
               <span>W-Axis Mode</span>
               <select id="optWMode">
@@ -186,6 +202,7 @@
   </div>
 
   <script src="math4d.js"></script>
+  <script src="pixelart.js"></script>
   <script src="renderer3d.js"></script>
   <script src="minimaps.js"></script>
   <script src="levels.js"></script>
